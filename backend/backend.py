@@ -21,7 +21,7 @@ CORS(app, origins=[
 # Add user and password to .env file before committing to github
 username = quote_plus(os.getenv('MONGO_USER'))
 password = quote_plus(os.getenv('MONGO_PASSWORD'))
-cluster_url = quote_plus(os.getenv('CLUSTER_URL'))
+cluster_url = 'cluster0.oz8vjaf.mongodb.net'
 database_name = 'gi_bleeding_db'
 collection_name = 'patient_records'
 
