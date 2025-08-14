@@ -158,22 +158,11 @@ export default function App() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [combinationPreview, setCombinationPreview] = useState(null); // Preview of combinations
 
+  // handle the form changes after the user has finished filling out the text area
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     
-    // Validate range format for fields that should use "-" format
-    if (name === 'age' && value && value.includes('-')) {
-      const rangeMatch = value.match(/^(\d+)-(\d+)$/);
-      if (rangeMatch) {
-        const min = parseInt(rangeMatch[1]);
-        const max = parseInt(rangeMatch[2]);
-        if (isNaN(min) || isNaN(max) || min > max) {
-          // Invalid range format - don't update
-          return;
-        }
-      }
-    }
-    
+    // Allow any input during typing - no validation here
     setFormData({
       ...formData,
       [name]: type === 'checkbox' ? checked : value,
@@ -195,6 +184,27 @@ export default function App() {
   };
 
   const handlePreviewCombinations = () => {
+    // Validate age range format before generating combinations
+    if (formData.age && formData.age.includes('-')) {
+      const rangeMatch = formData.age.match(/^(\d+)-(\d+)$/);
+      if (!rangeMatch) {
+        setSubmitStatus({
+          type: 'error',
+          message: 'Invalid age range format. Please use format like "25-30" for age ranges.'
+        });
+        return;
+      }
+      const min = parseInt(rangeMatch[1]);
+      const max = parseInt(rangeMatch[2]);
+      if (isNaN(min) || isNaN(max) || min > max) {
+        setSubmitStatus({
+          type: 'error',
+          message: 'Invalid age range. Minimum age must be less than or equal to maximum age.'
+        });
+        return;
+      }
+    }
+    
     const combinations = generateCombinations(formData);
     
     if (combinations.length > 1000) {
@@ -206,7 +216,7 @@ export default function App() {
     
     setCombinationPreview({
       count: combinations.length,
-      preview: combinations.slice(0, 5), // Show first 5 combinations
+      preview: combinations.slice(0, Math.min(1000, combinations.length)), // Show up to 1000 combinations
       allCombinations: combinations
     });
   };
@@ -285,6 +295,19 @@ export default function App() {
     setSubmitStatus(null); // Reset status message
 
     try {
+      // Validate age range format before generating combinations
+      if (formData.age && formData.age.includes('-')) {
+        const rangeMatch = formData.age.match(/^(\d+)-(\d+)$/);
+        if (!rangeMatch) {
+          throw new Error('Invalid age range format. Please use format like "25-30" for age ranges.');
+        }
+        const min = parseInt(rangeMatch[1]);
+        const max = parseInt(rangeMatch[2]);
+        if (isNaN(min) || isNaN(max) || min > max) {
+          throw new Error('Invalid age range. Minimum age must be less than or equal to maximum age.');
+        }
+      }
+      
       // Generate all possible combinations
       const combinations = generateCombinations(formData);
       
@@ -299,7 +322,9 @@ export default function App() {
       }
 
       // Backend API endpoint for bulk submission
-      const endpointUrl = `http://localhost:5000/api/submit-gi-data-bulk`; 
+      const isDevelopment = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      const baseUrl = isDevelopment ? 'http://localhost:5000' : 'https://ubergi-form.vercel.app';
+      const endpointUrl = `${baseUrl}/api/submit-gi-data-bulk`; 
 
       // Send all combinations in a single request
       const response = await fetch(endpointUrl, {
@@ -889,13 +914,18 @@ export default function App() {
             <div className="card-body">
               <div className="text-center mb-6">
                 <p className="text-lg text-gray-700 mb-2">
-                  Showing a preview of the first 5 combinations generated from your input.
+                  Showing a preview of up to 1000 combinations generated from your input.
                 </p>
                 <p className="text-xl font-medium text-primary-700 bg-primary-50 px-4 py-2 rounded-full inline-block">
                   Total combinations: {combinationPreview.count}
                 </p>
+                {combinationPreview.count > 1000 && (
+                  <p className="text-sm text-orange-600 mt-2">
+                    (Showing first 1000 combinations - scroll to see more)
+                  </p>
+                )}
               </div>
-              <div className="overflow-x-auto bg-white rounded-lg border border-gray-200 shadow-sm">
+              <div className="overflow-x-auto overflow-y-auto max-h-96 bg-white rounded-lg border border-gray-200 shadow-sm">
                 <table className="min-w-full divide-y divide-gray-200">
                   <thead className="bg-gray-50">
                     <tr>
