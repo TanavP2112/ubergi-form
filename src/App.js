@@ -323,11 +323,8 @@ export default function App() {
 
       // Backend API endpoint for bulk submission
       const isDevelopment = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-      const baseUrl = isDevelopment ? 'http://localhost:5000' : 'ubergi-form-795ao6tff-tanav-palisettis-projects.vercel.app';
-      const endpointUrl = `${baseUrl}/api/submit-gi-data-bulk`;
-      
-      console.log('Using endpoint:', endpointUrl);
-      console.log('Is development:', isDevelopment); 
+      const baseUrl = isDevelopment ? 'http://localhost:5000' : 'https://ubergi-form.vercel.app';
+      const endpointUrl = `${baseUrl}/api/submit-gi-data-bulk`; 
 
       // Send all combinations in a single request
       const response = await fetch(endpointUrl, {
@@ -346,10 +343,7 @@ export default function App() {
         });
         console.log('Bulk submission successful:', result);
       } else {
-        console.error('Response status:', response.status);
-        console.error('Response headers:', response.headers);
         const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
-        console.error('Error data:', errorData);
         throw new Error(`Submission failed: ${response.status} - ${errorData.error || errorData.message || 'Unknown error'}`);
       }
       
