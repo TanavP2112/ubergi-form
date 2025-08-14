@@ -11,7 +11,11 @@ from dotenv import load_dotenv
 load_dotenv()
 
 app = Flask(__name__)
-CORS(app, origins=['http://localhost:3000'])  # Only allow your frontend
+# Configure CORS to allow both localhost and Vercel domains
+CORS(app, origins=[
+    'http://localhost:3000',
+    'https://ubergi-form.vercel.app',
+])
 
 # MongoDB Connection - properly encode username and password
 # Add user and password to .env file before committing to github
