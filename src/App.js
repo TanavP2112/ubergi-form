@@ -36,6 +36,22 @@ const generateCombinations = (formData) => {
       }
       return values;
     }
+    // Handle blood pressure range inputs
+    if (fieldName === 'bloodPressureSys') {
+      const values = [];
+      if (value === '<90') {
+        for (let i = 50; i < 90; i+= 10) {
+          values.push(i.toString());
+        }
+        return values;
+      }
+      else {
+        for (let i = 90; i <= 120; i+= 10) {
+          values.push(i.toString());
+        }
+        return values;
+      }
+    }
     
     // Handle multiple selections (comma-separated values)
     if (typeof value === 'string' && value.includes(',')) {
@@ -57,14 +73,23 @@ const generateCombinations = (formData) => {
     
     // Process each field
     Object.keys(formData).forEach(key => {
-      if (key === 'ageMin' || key === 'ageMax') {
-        // Skip these as they're handled by the 'age' field
+      if (key === 'ageMin' || key === 'ageMax' || key === 'customVariables') {
+        // Skip these as they're handled separately
         return;
       }
       
       const value = formData[key];
       fieldCombinations[key] = getFieldValues(key, value);
     });
+
+    // Process custom variables
+    if (formData.customVariables && formData.customVariables.length > 0) {
+      formData.customVariables.forEach((customVar, index) => {
+        if (customVar.name && customVar.name.trim()) {
+          fieldCombinations[customVar.name.trim()] = [customVar.value || ''];
+        }
+      });
+    }
     
     return fieldCombinations;
   };
@@ -149,6 +174,7 @@ export default function App() {
     tel: '',
     npi: '',
     comments: '',
+    customVariables: [],
   });
 
   const [dataToExport, setDataToExport] = useState(null);
@@ -180,6 +206,39 @@ export default function App() {
     });
     
     // Clear combination preview when form changes
+    setCombinationPreview(null);
+  };
+
+  // Handler for adding custom variables
+  const handleAddCustomVariable = () => {
+    setFormData({
+      ...formData,
+      customVariables: [...formData.customVariables, { name: '', value: '' }]
+    });
+    setCombinationPreview(null);
+  };
+
+  // Handler for removing custom variables
+  const handleRemoveCustomVariable = (index) => {
+    const updatedVariables = formData.customVariables.filter((_, i) => i !== index);
+    setFormData({
+      ...formData,
+      customVariables: updatedVariables
+    });
+    setCombinationPreview(null);
+  };
+
+  // Handler for updating custom variables
+  const handleCustomVariableChange = (index, field, value) => {
+    const updatedVariables = [...formData.customVariables];
+    updatedVariables[index] = {
+      ...updatedVariables[index],
+      [field]: value
+    };
+    setFormData({
+      ...formData,
+      customVariables: updatedVariables
+    });
     setCombinationPreview(null);
   };
 
@@ -742,6 +801,71 @@ export default function App() {
             />
           </div>
 
+          {/* Custom Variables Section */}
+          <FormSection title="Custom Variables">
+            <div className="flex items-center justify-between mb-4">
+              <button
+                type="button"
+                onClick={handleAddCustomVariable}
+                className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg shadow-sm hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 transition-all duration-200"
+              >
+                + Add Variable
+              </button>
+            </div>
+            
+            {formData.customVariables.length === 0 ? (
+              <div className="text-center py-8 text-gray-500 border-2 border-dashed border-gray-300 rounded-lg">
+                <p>No custom variables added yet.</p>
+                <p className="text-sm mt-1">Click "Add Variable" to add your own custom fields.</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {formData.customVariables.map((variable, index) => (
+                  <div key={index} className="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                    <div className="flex-1">
+                      <input
+                        type="text"
+                        placeholder="Variable name (e.g., Temperature, Blood Sugar)"
+                        value={variable.name}
+                        onChange={(e) => handleCustomVariableChange(index, 'name', e.target.value)}
+                        className="form-input mb-2"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Value (e.g., 98.6, 120 mg/dL)"
+                        value={variable.value}
+                        onChange={(e) => handleCustomVariableChange(index, 'value', e.target.value)}
+                        className="form-input"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveCustomVariable(index)}
+                      className="px-3 py-2 bg-red-600 text-white text-sm font-medium rounded-lg shadow-sm hover:bg-red-700 focus:ring-2 focus:ring-red-500 transition-all duration-200"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            
+            <div className="mt-4">
+              <label htmlFor="comments" className="block text-lg font-medium text-gray-700 mb-2">
+                Additional Comments
+              </label>
+              <textarea
+                id="comments"
+                name="comments"
+                rows="3"
+                value={formData.comments}
+                onChange={handleChange}
+                placeholder="Any additional comments or notes about your decision-making process"
+                className="form-input resize-none"
+              ></textarea>
+            </div>
+          </FormSection>
+
           <div className="card">
             <div className="card-header">
               <h3 className="text-xl font-medium text-gray-900">Your Contact Information</h3>
@@ -752,20 +876,6 @@ export default function App() {
                 <TextInput label="Email" name="email" type="email" value={formData.email} onChange={handleChange} />
                 <TextInput label="Tel" name="tel" type="tel" value={formData.tel} onChange={handleChange} />
                 <TextInput label="NPI" name="npi" type="text" value={formData.npi} onChange={handleChange} />
-              </div>
-              <div className="w-full mt-6">
-                <label htmlFor="comments" className="block text-lg font-medium text-gray-700 mb-2">
-                  Comments
-                </label>
-                <textarea
-                  id="comments"
-                  name="comments"
-                  rows="4"
-                  value={formData.comments}
-                  onChange={handleChange}
-                  placeholder="Please provide comments, or additional variables, with regards to your decision-making to help replicate your heuristics with the highest fidelity"
-                  className="form-input resize-none"
-                ></textarea>
               </div>
             </div>
           </div>
