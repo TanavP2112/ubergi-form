@@ -1,4 +1,4 @@
-// Test script for Vercel API endpoints
+// Test script for Flask API endpoints on Vercel
 // Run this with: node test-vercel-api.js
 
 const BASE_URL = 'https://ubergi-form.vercel.app';
@@ -34,7 +34,7 @@ async function testEndpoint(endpoint, method = 'GET', data = null) {
 }
 
 async function runTests() {
-  console.log('Testing Vercel API endpoints...\n');
+  console.log('Testing Flask API endpoints on Vercel...\n');
 
   // Test health check
   await testEndpoint('/api/health');
@@ -76,7 +76,7 @@ async function runTests() {
     email: "test@example.com",
     tel: "555-1234",
     npi: "1234567890",
-    comments: "Test submission from Vercel"
+    comments: "Test submission from Flask on Vercel"
   };
 
   await testEndpoint('/api/submit-gi-data', 'POST', testData);

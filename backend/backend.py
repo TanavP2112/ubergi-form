@@ -202,6 +202,7 @@ def get_gi_data_by_id(record_id):
             "message": str(e)
         }), 500
 
+# This is required for Vercel to recognize the Flask app
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=5000)
     
