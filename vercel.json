@@ -2,23 +2,21 @@
   "version": 2,
   "builds": [
     {
-      "src": "backend/backend.py",
-      "use": "@vercel/python"
-    },
-    {
       "src": "package.json",
       "use": "@vercel/static-build",
       "config": { 
-        "distDir": "build",
-        "installCommand": "npm install",
-        "buildCommand": "npm run build"
+        "distDir": "build"
       }
+    },
+    {
+      "src": "api/*.py",
+      "use": "@vercel/python"
     }
   ],
   "routes": [
     {
       "src": "/api/(.*)",
-      "dest": "/backend/backend.py"
+      "dest": "/api/$1.py"
     },
     {
       "src": "/(.*)",
@@ -26,7 +24,7 @@
     }
   ],
   "functions": {
-    "backend/backend.py": {
+    "api/*.py": {
       "runtime": "python3.9"
     }
   },
