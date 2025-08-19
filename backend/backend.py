@@ -12,6 +12,7 @@ load_dotenv()
 
 app = Flask(__name__)
 # Configure CORS to allow both localhost and Vercel domains
+# this should work now
 CORS(app, origins=[
     'http://localhost:3000',
     'https://ubergi-form.vercel.app',
