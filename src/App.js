@@ -423,33 +423,7 @@ export default function App() {
     </div>
   );
 
-  const RangeInput = ({ label, name, valueMin, valueMax, onChange, step }) => (
-    <div className="w-full flex items-center justify-between space-x-4">
-      <label className="block text-lg font-medium text-gray-700 flex-shrink-0">
-        {label}
-      </label>
-      <div className="flex space-x-3 w-full flex-1">
-        <input
-          type="number"
-          name={`${name}Min`}
-          placeholder="Min Age"
-          value={valueMin}
-          onChange={onChange}
-          step={step}
-          className="form-input flex-1"
-        />
-        <input
-          type="number"
-          name={`${name}Max`}
-          placeholder="Max Age"
-          value={valueMax}
-          onChange={onChange}
-          step={step}
-          className="form-input flex-1"
-        />
-      </div>
-    </div>
-  );
+
 
   const RangeInputWithDash = ({ label, name, value, onChange, placeholder = "e.g., 25-30" }) => (
     <div className="w-full flex items-center justify-between space-x-4">
@@ -657,7 +631,6 @@ export default function App() {
                   onChange={handleMultiSelectChange} 
                   options={['None', 'Coffee grounds', 'Copious Blood clots']} 
                 />
-                // ??????
                 <SelectInput 
                   label="Melena" 
                   name="melena" 

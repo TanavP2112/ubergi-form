@@ -8,7 +8,11 @@
     {
       "src": "package.json",
       "use": "@vercel/static-build",
-      "config": { "distDir": "build" }
+      "config": { 
+        "distDir": "build",
+        "installCommand": "npm install",
+        "buildCommand": "npm run build"
+      }
     }
   ],
   "routes": [
@@ -24,6 +28,11 @@
   "functions": {
     "backend/backend.py": {
       "runtime": "python3.9"
+    }
+  },
+  "build": {
+    "env": {
+      "CI": "false"
     }
   }
 }
