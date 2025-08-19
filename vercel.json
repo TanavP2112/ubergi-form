@@ -20,10 +20,5 @@
       "src": "/(.*)",
       "dest": "/index.html"
     }
-  ],
-  "functions": {
-    "backend.py": {
-      "runtime": "python3.9"
-    }
-  }
+  ]
 }
