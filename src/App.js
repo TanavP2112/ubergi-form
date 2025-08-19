@@ -3,6 +3,8 @@ import { useState } from 'react';
 
 // make it bigger
 
+// database for custom variables
+
 // Utility function to generate all possible combinations
 const generateCombinations = (formData) => {
   // Helper function to get all values for a field
@@ -45,7 +47,7 @@ const generateCombinations = (formData) => {
         }
         return values;
       }
-      else {
+      else if (value === '>90') {
         for (let i = 90; i <= 120; i+= 10) {
           values.push(i.toString());
         }
@@ -169,12 +171,12 @@ export default function App() {
     timeLastBowelMovement: '',
     timeOfDay: '',
     recentEndoscopy: '',
+    customVariables: [],
     name: '',
     email: '',
     tel: '',
     npi: '',
     comments: '',
-    customVariables: [],
   });
 
   const [dataToExport, setDataToExport] = useState(null);
