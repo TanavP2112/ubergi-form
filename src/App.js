@@ -837,7 +837,7 @@ const handlePreviewCombinations = () => {
                 onChange={handleChange} 
                 options={['', 'Present', 'Absent']} 
               />
-              <RadioGroup 
+              <CheckboxGroup 
                 label="Last Bowel Movement" 
                 name="timeLastBowelMovement" 
                 value={formData.timeLastBowelMovement} 
@@ -879,42 +879,42 @@ const handlePreviewCombinations = () => {
           {/* Laboratory Values */}
           <FormSection title="Laboratory Values">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              <SelectInput 
+              <RadioGroup 
                 label="Hemoglobin count (g/dL)" 
                 name="hemoglobinCount" 
                 value={formData.hemoglobinCount} 
                 onChange={handleChange} 
                 options={['', '<8', '8-10', '>10']} 
               />
-              <SelectInput 
+              <RadioGroup 
                 label="Hemoglobin Drop (g/dL)" 
                 name="hemoglobinDrop" 
                 value={formData.hemoglobinDrop} 
                 onChange={handleChange} 
                 options={['', '<2', '>3']} 
               />
-              <SelectInput 
+              <RadioGroup 
                 label="Platelets (x10^3/µL)" 
                 name="platelets" 
                 value={formData.platelets} 
                 onChange={handleChange} 
                 options={['', '<100', '<150', '>150']} 
               />
-              <SelectInput 
+              <RadioGroup 
                 label="INR" 
                 name="inr" 
                 value={formData.inr} 
                 onChange={handleChange} 
                 options={['', '<2.5', '>2.5']} 
               />
-              <SelectInput 
+              <RadioGroup 
                 label="Baseline BUN/Cr Ratio" 
                 name="baselineBunCrRatio" 
                 value={formData.baselineBunCrRatio} 
                 onChange={handleChange} 
                 options={['', '<25', '>25']} 
               />
-              <SelectInput 
+              <RadioGroup 
                 label="BUN/Cr Ratio" 
                 name="bunCrRatio" 
                 value={formData.bunCrRatio} 
