@@ -6,7 +6,6 @@
     },
     "package.json": {
       "runtime": "@vercel/static-build",
-      "config": { "distDir": "build" }
     }
   },
   "routes": [
