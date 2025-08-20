@@ -1,6 +1,6 @@
 # UberGI Project
 
-This is the UberGI (GI Bleeding Decision Support System) project.
+This is the UberGI project.
 
 ## 🚀 Getting Started
 
