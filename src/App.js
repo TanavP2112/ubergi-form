@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, memo } from 'react';
 
 // Utility function to generate all possible combinations
 const generateCombinations = (formData) => {
@@ -190,58 +190,58 @@ export default function App() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [combinationPreview, setCombinationPreview] = useState(null); // Preview of combinations
 
-  // handle the form changes after the user has finished filling out the text area
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    
-    // Allow any input during typing - no validation here
-    setFormData({
-      ...formData,
-      [name]: type === 'checkbox' ? checked : value,
-    });
-    
-    // Clear combination preview when form changes
-    setCombinationPreview(null);
-  };
+// handle the form changes after the user has finished filling out the text area
 
-  // New handler for multi-select changes
-  const handleMultiSelectChange = (name, selectedOptions) => {
-    setFormData({
-      ...formData,
-      [name]: selectedOptions.join(', '),
-    });
-    
-    // Clear combination preview when form changes
-    setCombinationPreview(null);
-  };
+// ✅ Dedicated handler for text inputs
+const handleTextChange = (e) => {
+  const { name, value } = e.target;
 
-  // Handler for adding custom variables
-  const handleAddCustomVariable = () => {
-    setFormData({
-      ...formData,
-      customVariables: [...formData.customVariables, { 
-        name: '', 
-        value: '', 
-        type: 'textinput',
-        options: []
-      }]
-    });
-    setCombinationPreview(null);
-  };
+  setFormData(prev => ({
+    ...prev,
+    [name]: value,
+  }));
+};
 
-  // Handler for removing custom variables
-  const handleRemoveCustomVariable = (index) => {
-    const updatedVariables = formData.customVariables.filter((_, i) => i !== index);
-    setFormData({
-      ...formData,
-      customVariables: updatedVariables
-    });
-    setCombinationPreview(null);
-  };
+const handleChange = (e) => {
+  const { name, value, type, checked } = e.target;
 
-  // Handler for updating custom variables
-  const handleCustomVariableChange = (index, field, value) => {
-    const updatedVariables = [...formData.customVariables];
+  setFormData(prev => ({
+    ...prev,
+    [name]: type === 'checkbox' ? checked : value,
+  }));
+};
+
+// New handler for multi-select changes
+const handleMultiSelectChange = (name, selectedOptions) => {
+  setFormData(prev => ({
+    ...prev,
+    [name]: selectedOptions.join(', '),
+  }));
+};
+
+// Handler for adding custom variables
+const handleAddCustomVariable = () => {
+  setFormData(prev => ({
+    ...prev,
+    customVariables: [
+      ...prev.customVariables,
+      { name: '', value: '', type: 'textinput', options: [] }
+    ]
+  }));
+};
+
+// Handler for removing custom variables
+const handleRemoveCustomVariable = (index) => {
+  setFormData(prev => ({
+    ...prev,
+    customVariables: prev.customVariables.filter((_, i) => i !== index),
+  }));
+};
+
+// Handler for updating custom variables
+const handleCustomVariableChange = (index, field, value) => {
+  setFormData(prev => {
+    const updatedVariables = [...prev.customVariables];
     updatedVariables[index] = {
       ...updatedVariables[index],
       [field]: value
@@ -252,99 +252,96 @@ export default function App() {
       updatedVariables[index].value = '';
       if (value === 'textinput') {
         updatedVariables[index].options = [];
-      } else if (value === 'multiselect' && (!updatedVariables[index].options || updatedVariables[index].options.length === 0)) {
+      } else if (
+        value === 'multiselect' &&
+        (!updatedVariables[index].options || updatedVariables[index].options.length === 0)
+      ) {
         updatedVariables[index].options = ['Option 1', 'Option 2'];
       }
     }
 
-    setFormData({
-      ...formData,
-      customVariables: updatedVariables
-    });
-    setCombinationPreview(null);
-  };
+    return { ...prev, customVariables: updatedVariables };
+  });
+};
 
-  // Handler for updating custom variable options
-  const handleCustomVariableOptionChange = (varIndex, optionIndex, value) => {
-    const updatedVariables = [...formData.customVariables];
+// Handler for updating custom variable options
+const handleCustomVariableOptionChange = (varIndex, optionIndex, value) => {
+  setFormData(prev => {
+    const updatedVariables = [...prev.customVariables];
     updatedVariables[varIndex].options[optionIndex] = value;
-    setFormData({
-      ...formData,
-      customVariables: updatedVariables
-    });
-    setCombinationPreview(null);
-  };
+    return { ...prev, customVariables: updatedVariables };
+  });
+};
 
-  // Handler for adding options to custom variables
-  const handleAddCustomVariableOption = (varIndex) => {
-    const updatedVariables = [...formData.customVariables];
-    updatedVariables[varIndex].options.push(`Option ${updatedVariables[varIndex].options.length + 1}`);
-    setFormData({
-      ...formData,
-      customVariables: updatedVariables
-    });
-    setCombinationPreview(null);
-  };
+// Handler for adding options to custom variables
+const handleAddCustomVariableOption = (varIndex) => {
+  setFormData(prev => {
+    const updatedVariables = [...prev.customVariables];
+    updatedVariables[varIndex].options.push(
+      `Option ${updatedVariables[varIndex].options.length + 1}`
+    );
+    return { ...prev, customVariables: updatedVariables };
+  });
+};
 
-  // Handler for removing options from custom variables
-  const handleRemoveCustomVariableOption = (varIndex, optionIndex) => {
-    const updatedVariables = [...formData.customVariables];
-    updatedVariables[varIndex].options = updatedVariables[varIndex].options.filter((_, i) => i !== optionIndex);
-    setFormData({
-      ...formData,
-      customVariables: updatedVariables
-    });
-    setCombinationPreview(null);
-  };
+// Handler for removing options from custom variables
+const handleRemoveCustomVariableOption = (varIndex, optionIndex) => {
+  setFormData(prev => {
+    const updatedVariables = [...prev.customVariables];
+    updatedVariables[varIndex].options = updatedVariables[varIndex].options.filter(
+      (_, i) => i !== optionIndex
+    );
+    return { ...prev, customVariables: updatedVariables };
+  });
+};
 
-  // Handler for multi-select changes in custom variables
-  const handleCustomVariableMultiSelectChange = (varIndex, selectedOptions) => {
-    const updatedVariables = [...formData.customVariables];
+// Handler for multi-select changes in custom variables
+const handleCustomVariableMultiSelectChange = (varIndex, selectedOptions) => {
+  setFormData(prev => {
+    const updatedVariables = [...prev.customVariables];
     updatedVariables[varIndex].value = selectedOptions.join(', ');
-    setFormData({
-      ...formData,
-      customVariables: updatedVariables
-    });
-    setCombinationPreview(null);
-  };
+    return { ...prev, customVariables: updatedVariables };
+  });
+}
 
-  const handlePreviewCombinations = () => {
-    // Validate age range format before generating combinations
-    if (formData.age && formData.age.includes('-')) {
-      const rangeMatch = formData.age.match(/^(\d+)-(\d+)$/);
-      if (!rangeMatch) {
-        setSubmitStatus({
-          type: 'error',
-          message: 'Invalid age range format. Please use format like "25-30" for age ranges.'
-        });
-        return;
-      }
-      const min = parseInt(rangeMatch[1]);
-      const max = parseInt(rangeMatch[2]);
-      if (isNaN(min) || isNaN(max) || min > max) {
-        setSubmitStatus({
-          type: 'error',
-          message: 'Invalid age range. Minimum age must be less than or equal to maximum age.'
-        });
-        return;
-      }
-    }
-    
-    const combinations = generateCombinations(formData);
-    
-    if (combinations.length > 1000) {
+// Updated Preview handler (clear preview here instead of every keystroke)
+const handlePreviewCombinations = () => {
+  // Validate age range format before generating combinations
+  if (formData.age && formData.age.includes('-')) {
+    const rangeMatch = formData.age.match(/^(\d+)-(\d+)$/);
+    if (!rangeMatch) {
       setSubmitStatus({
-        type: 'warning',
-        message: `Warning: ${combinations.length} combinations will be generated. This may take a while to process and submit.`
+        type: 'error',
+        message: 'Invalid age range format. Please use format like "25-30" for age ranges.'
       });
+      return;
     }
-    
-    setCombinationPreview({
-      count: combinations.length,
-      preview: combinations.slice(0, Math.min(1000, combinations.length)), // Show up to 1000 combinations
-      allCombinations: combinations
+    const min = parseInt(rangeMatch[1]);
+    const max = parseInt(rangeMatch[2]);
+    if (isNaN(min) || isNaN(max) || min > max) {
+      setSubmitStatus({
+        type: 'error',
+        message: 'Invalid age range. Minimum age must be less than or equal to maximum age.'
+      });
+      return;
+    }
+  }
+  
+  const combinations = generateCombinations(formData);
+  
+  if (combinations.length > 1000) {
+    setSubmitStatus({
+      type: 'warning',
+      message: `Warning: ${combinations.length} combinations will be generated. This may take a while to process and submit.`
     });
-  };
+  }
+  
+  setCombinationPreview({
+    count: combinations.length,
+    preview: combinations.slice(0, Math.min(1000, combinations.length)), // Show up to 1000 combinations
+    allCombinations: combinations
+  });
+};
 
   const handleTabulateData = () => {
     // Generate JSON output
@@ -493,6 +490,64 @@ export default function App() {
       </div>
     </div>
   );
+
+  const RadioGroup = ({ label, name, value, options, onChange }) => (
+    <div className="input-group">
+      <label className="block mb-2 text-lg font-medium text-gray-700">
+        {label}
+      </label>
+      <div className="flex flex-col space-y-2">
+        {options.map((option, idx) => (
+          <label key={idx} className="inline-flex items-center space-x-2">
+            <input
+              type="radio"
+              name={name}
+              value={option}
+              checked={value === option}
+              onChange={(e) => onChange(e)}
+              className="h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500"
+            />
+            <span className="text-gray-700">{option || "None"}</span>
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+
+  const CheckboxGroup = ({ label, name, value, options, onChange }) => {
+    const selectedValues = value ? value.split(',').map(v => v.trim()) : [];
+  
+    const handleToggle = (option) => {
+      let newValues;
+      if (selectedValues.includes(option)) {
+        newValues = selectedValues.filter(v => v !== option);
+      } else {
+        newValues = [...selectedValues, option];
+      }
+      onChange(name, newValues);  // reuse your handleMultiSelectChange
+    };
+  
+    return (
+      <div className="input-group">
+        <label className="block mb-2 text-lg font-medium text-gray-700">
+          {label}
+        </label>
+        <div className="flex flex-col space-y-2">
+          {options.map((option, idx) => (
+            <label key={idx} className="inline-flex items-center space-x-2">
+              <input
+                type="checkbox"
+                checked={selectedValues.includes(option)}
+                onChange={() => handleToggle(option)}
+                className="h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500"
+              />
+              <span className="text-gray-700">{option}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+    );
+  };
 
   const SelectInput = ({ label, name, value, onChange, options, labelColor = 'text-gray-700', labelSize = 'text-lg', fontWeight = 'font-medium', borderColor = 'border-gray-300' }) => (
     <div className="input-group">
@@ -709,42 +764,42 @@ export default function App() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <FormSection title="Patient Presentation & Vitals">
               <RangeInputWithDash label="Age (years)" name="age" value={formData.age} onChange={handleChange} />
-              <SelectInput 
+              <RadioGroup 
                 label="Gender" 
                 name="gender" 
                 value={formData.gender} 
                 onChange={handleChange} 
-                options={['', 'Male', 'Female', 'Either Male or Female']} 
+                options={['Male', 'Female', 'Either Male or Female']} 
               />
-              <SelectInput 
+              <RadioGroup 
                 label="Duration (days)" 
                 name="duration" 
                 value={formData.duration} 
                 onChange={handleChange} 
                 options={['', '0-1', '1-3', '>3']} 
               />
-              <SelectInput 
+              <RadioGroup 
                 label="Systolic BP (mmHg)" 
                 name="bloodPressureSys" 
                 value={formData.bloodPressureSys} 
                 onChange={handleChange} 
                 options={['', '<90', '>90']} 
               />
-              <SelectInput 
+              <RadioGroup 
                 label="Diastolic BP (mmHg)" 
                 name="bloodPressureDia" 
                 value={formData.bloodPressureDia} 
                 onChange={handleChange} 
                 options={['', '<60', '>60']} 
               />
-              <SelectInput 
+              <RadioGroup 
                 label="Heart Rate (bpm)" 
                 name="heartRate" 
                 value={formData.heartRate} 
                 onChange={handleChange} 
                 options={['', '<100', '>100']} 
               />
-              <SelectInput 
+              <RadioGroup 
                 label="Recent endoscopy" 
                 name="recentEndoscopy" 
                 value={formData.recentEndoscopy} 
@@ -754,35 +809,35 @@ export default function App() {
             </FormSection>
 
             <FormSection title="Signs & Symptoms">
-              <MultiSelectInput 
+              <CheckboxGroup 
                 label="Hematochezia" 
                 name="hematochezia" 
                 value={formData.hematochezia} 
                 onChange={handleMultiSelectChange} 
                 options={['None', 'Small blood', 'Copious Blood clots']} 
               />
-              <MultiSelectInput 
+              <CheckboxGroup 
                 label="Hematemesis" 
                 name="hematemesis" 
                 value={formData.hematemesis} 
                 onChange={handleMultiSelectChange} 
                 options={['None', 'Coffee grounds', 'Copious Blood clots']} 
               />
-              <SelectInput 
+              <RadioGroup 
                 label="Melena" 
                 name="melena" 
                 value={formData.melena} 
                 onChange={handleChange} 
                 options={['', 'Brown', 'Dark', 'Pitch Black']} 
               />
-              <SelectInput 
+              <RadioGroup 
                 label="Anemia" 
                 name="anemia" 
                 value={formData.anemia} 
                 onChange={handleChange} 
                 options={['', 'Present', 'Absent']} 
               />
-              <MultiSelectInput 
+              <RadioGroup 
                 label="Last Bowel Movement" 
                 name="timeLastBowelMovement" 
                 value={formData.timeLastBowelMovement} 
@@ -791,14 +846,14 @@ export default function App() {
               />
               <CheckboxInput label="Syncope" name="syncope" checked={formData.syncope} onChange={handleChange} />
               <CheckboxInput label="Orthostasis" name="orthostasis" checked={formData.orthostasis} onChange={handleChange} />
-              <SelectInput 
+              <RadioGroup 
                 label="NG Lavage" 
                 name="ngLavage" 
                 value={formData.ngLavage} 
                 onChange={handleChange} 
                 options={['', 'None', 'Coffee grounds', 'Ongoing hemorrhage']} 
               />
-              <MultiSelectInput 
+              <CheckboxGroup 
                 label="Rectal Exam" 
                 name="rectalExam" 
                 value={formData.rectalExam} 
@@ -1018,7 +1073,7 @@ export default function App() {
                 name="comments"
                 rows="3"
                 value={formData.comments}
-                onChange={handleChange}
+                onChange={handleTextChange}
                 placeholder="Any additional comments or notes about your decision-making process"
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
               ></textarea>
@@ -1031,10 +1086,10 @@ export default function App() {
             </div>
             <div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                <TextInput label="Name" name="name" type="text" value={formData.name} onChange={handleChange} />
-                <TextInput label="Email" name="email" type="email" value={formData.email} onChange={handleChange} />
-                <TextInput label="Tel" name="tel" type="tel" value={formData.tel} onChange={handleChange} />
-                <TextInput label="NPI" name="npi" type="text" value={formData.npi} onChange={handleChange} />
+                <TextInput label="Name" name="name" type="text" value={formData.name} onChange={handleTextChange} />
+                <TextInput label="Email" name="email" type="email" value={formData.email} onChange={handleTextChange} />
+                <TextInput label="Tel" name="tel" type="tel" value={formData.tel} onChange={handleTextChange} />
+                <TextInput label="NPI" name="npi" type="text" value={formData.npi} onChange={handleTextChange} />
               </div>
             </div>
           </div>
