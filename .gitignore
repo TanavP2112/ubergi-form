@@ -65,3 +65,6 @@ build/
 dist/
 *.tgz
 *.tar.gz
+
+# Other
+.next
