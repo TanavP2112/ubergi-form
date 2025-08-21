@@ -44,4 +44,4 @@ dist/
 *.tar.gz
 
 # Other
-.next
+.next/

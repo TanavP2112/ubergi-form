@@ -1,6 +1,6 @@
 // pages/api/index.js
-import { getCollection } from '../../../lib/mongo';
-import { withCors } from '../../../lib/cors';
+import { getCollection } from '../../lib/mongo';
+import { withCors } from '../../lib/cors';
 
 async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
