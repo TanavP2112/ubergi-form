@@ -62,4 +62,4 @@ The app is already currently deployed on a Vercel server by me (TanavP2112). If 
 
 ## 🔧 Current Issues and Bugs
 
-There is currently and issue where the generated paragraph is not showing in the combination preview. The paragraph generator is also incomplete as all the input variables are currently not included. The tabulate button and respective functions should be removed as it is unnecessary for the final product. You may use its current state for any debugging purposes.
+There is currently an issue where the generated paragraph is not showing in the combination preview. The paragraph generator is also incomplete as all the input variables are currently not included. The tabulate button and respective functions should be removed as it is unnecessary for the final product. You may use its current state for any debugging purposes.
