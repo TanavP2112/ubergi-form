@@ -1020,7 +1020,7 @@ It will answer your consults and calls just like you.
                 name="ngLavage" 
                 value={formData.ngLavage} 
                 onChange={handleChange} 
-                options={['', 'None', 'Coffee grounds', 'Ongoing hemorrhage']} 
+                options={['', 'Coffee grounds', 'Ongoing hemorrhage']} 
               />
               <CheckboxGroup 
                 label="Rectal Exam" 
