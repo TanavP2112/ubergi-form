@@ -31,7 +31,7 @@ npm run build
 
 ```
 ubergi/
-├── public/             # Static assets
+├── pages/             # Static assets
 └── package.json        # Node.js dependencies
 ```
 
