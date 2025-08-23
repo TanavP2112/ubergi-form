@@ -1,6 +1,8 @@
 # UberGI Project
 
-This is the UberGI project.
+This is the UberGI project. This site will allow physicians to input a specific scenario, as well as different input values to simulate different test cases.
+
+Disclaimer: There is some commented code that was initially AI generated. If the code is commented out you can assume it is unnecessary and delete as needed.
 
 ## 🚀 Getting Started
 
@@ -8,48 +10,56 @@ This is the UberGI project.
 
 ### Quick Start
 
-1. **Navigate to the ubergi directory:**
+**Start the development environment:**
 
-   ```bash
-   cd ubergi
-   ```
+```bash
+npm run dev
+```
 
-2. **Start the development environment:**
+**Start the production environment:**
 
-   **On Windows:**
+```bash
+npm run build
+```
 
-   ```bash
-   start_dev.bat
-   ```
+## What's Inside
 
-   **On Unix/Linux/Mac:**
-
-   ```bash
-   ./start_dev.sh
-   ```
-
-### What's Inside
-
-- **Frontend**: React application in `src/`
-- **Backend**: Python Flask API in `backend/`
-- **Start Scripts**: Automated startup scripts for both services
+- **Frontend**: React application in `pages/`
+- **Backend**: Next.js backend in `pages/api/` and `lib/`
 
 ### Project Structure
 
 ```
 ubergi/
-├── src/                 # React frontend source code
-├── backend/            # Python Flask backend
 ├── public/             # Static assets
-├── start_dev.bat       # Windows startup script
-├── start_dev.sh        # Unix startup script
 └── package.json        # Node.js dependencies
 ```
 
-## 📚 Documentation
+### Development
 
-See the `ubergi/README.md` file for detailed documentation about the application.
+The file structure MUST contain the `pages/` and `api/` folders for Next.js to recognize the app structure. Any other extra files added is okay.
 
-## 🔧 Development
+## Environment Variables
 
-All development work should be done from within the `ubergi/` directory. The root directory only contains this README file.
+In order for the mongodb connection to work on dev, you must input your own MongoDB credentials in a separate `.env` file and label them as follows:
+
+```
+MONGO_USER =
+MONGO_PASSWORD =
+MONGO_CLUSTER=
+MONGO_DB=
+MONGO_COLLECTION=
+ALLOWED_ORIGINS=
+
+MONGODB_URI=
+```
+
+If you want to label them differently, make sure to change the appropriate names in `lib/cors.js`, `lib/mongo.js`, and `pages/api/submit-gi-data-bulk.js`
+
+## Deploying to Vercel
+
+The app is already currently deployed on a Vercel server by me (TanavP2112). If you want to host it yourself, send me an email at tanavp2@illinois.edu requesting access. The environment variables above will now apply to your personal vercel deployment.
+
+## 🔧 Current Issues and Bugs
+
+There is currently and issue where the generated paragraph is not showing in the combination preview. The paragraph generator is also incomplete as all the input variables are currently not included. The tabulate button and respective functions should be removed as it is unnecessary for the final product. You may use its current state for any debugging purposes.
