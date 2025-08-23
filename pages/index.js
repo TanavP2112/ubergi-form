@@ -1,6 +1,6 @@
 import { useState, memo } from 'react';
 
-// Utility function to generate all possible combinations
+// Your existing generateCombinations function
 const generateCombinations = (formData) => {
   // Helper function to get all values for a field
   const getFieldValues = (fieldName, value) => {
@@ -139,6 +139,181 @@ const generateCombinations = (formData) => {
   return filteredCombinations;
 };
 
+// Function to format field names into readable labels
+const formatFieldName = (fieldName) => {
+  // Convert camelCase to readable format
+  const formatted = fieldName
+    .replace(/([A-Z])/g, ' $1')
+    .replace(/^./, str => str.toUpperCase())
+    .trim();
+  
+  // Handle special cases
+  const specialCases = {
+    'Blood Pressure Sys': 'Blood Pressure (Systolic)',
+    'Blood Pressure': 'Blood Pressure',
+    'Age': 'Age',
+    'Gender': 'Gender',
+    'Height': 'Height',
+    'Weight': 'Weight',
+    'Activity Level': 'Activity Level',
+    'Location': 'Location',
+    'Condition': 'Condition',
+    'Treatment': 'Treatment'
+  };
+  
+  return specialCases[formatted] || formatted;
+};
+
+// Function to add appropriate units/context to values
+const formatValue = (fieldName, value) => {
+  const lowerField = fieldName.toLowerCase();
+  
+  if (lowerField.includes('age')) {
+    return `${value} years old`;
+  } else if (lowerField.includes('height')) {
+    // Assume it already has units, but add if needed
+    return value.toString().match(/\d+$/) ? `${value} cm` : value;
+  } else if (lowerField.includes('weight')) {
+    return value.toString().match(/\d+$/) ? `${value} kg` : value;
+  } else if (lowerField.includes('bloodpressure') || lowerField.includes('pressure')) {
+    return `${value} mmHg`;
+  } else if (lowerField.includes('temperature')) {
+    return value.toString().match(/\d+$/) ? `${value}°C` : value;
+  } else {
+    return value;
+  }
+};
+
+// Function to generate a paragraph from a combination object
+const generateParagraph = (combination, options = {}) => {
+  const { 
+    template = null, 
+    style = 'descriptive', // 'descriptive', 'clinical', 'narrative'
+    includeIndex = false,
+    index = null 
+  } = options;
+
+  if (!combination || Object.keys(combination).length === 0) {
+    return "No data available.";
+  }
+
+  // Use custom template if provided
+  if (template) {
+    let paragraph = template;
+    Object.keys(combination).forEach(key => {
+      const placeholder = new RegExp(`\\{${key}\\}`, 'g');
+      const formattedValue = formatValue(key, combination[key]);
+      paragraph = paragraph.replace(placeholder, formattedValue);
+    });
+    return includeIndex && index !== null ? `${index}. ${paragraph}` : paragraph;
+  }
+
+  // Generate paragraph based on style
+  const parts = [];
+  const validEntries = Object.entries(combination).filter(([key, value]) => 
+    value && value.toString().trim()
+  );
+
+  if (validEntries.length === 0) {
+    return "No valid data to display.";
+  }
+
+  validEntries.forEach(([key, value]) => {
+    const label = formatFieldName(key);
+    const formattedValue = formatValue(key, value);
+    parts.push({ label, value: formattedValue, key });
+  });
+
+  let paragraph = '';
+
+  switch (style) {
+    case 'clinical':
+      // Clinical report style
+      const clinicalParts = parts.map(part => `${part.label}: ${part.value}`);
+      paragraph = `Patient profile - ${clinicalParts.join(', ')}.`;
+      break;
+      
+    case 'narrative':
+      // Story-like narrative
+      if (parts.length === 1) {
+        paragraph = `Consider a subject who is ${parts[0].value}.`;
+      } else {
+        const demographics = parts.filter(p => 
+          p.key.toLowerCase().includes('age') || 
+          p.key.toLowerCase().includes('gender')
+        );
+        const other = parts.filter(p => 
+          !p.key.toLowerCase().includes('age') && 
+          !p.key.toLowerCase().includes('gender')
+        );
+        
+        if (demographics.length > 0) {
+          const demoText = demographics.map(p => p.value).join(' and ');
+          const otherText = other.length > 0 ? 
+            `, with ${other.map(p => `${p.label.toLowerCase()} of ${p.value}`).join(' and ')}` : '';
+          paragraph = `Consider a subject who is ${demoText}${otherText}.`;
+        } else {
+          paragraph = `Consider a subject with ${parts.map(p => `${p.label.toLowerCase()} of ${p.value}`).join(' and ')}.`;
+        }
+      }
+      break;
+      
+    case 'descriptive':
+    default:
+      // Default descriptive style
+      if (parts.length === 1) {
+        paragraph = `Subject with ${parts[0].label.toLowerCase()}: ${parts[0].value}.`;
+      } else if (parts.length === 2) {
+        paragraph = `Subject with ${parts[0].label.toLowerCase()}: ${parts[0].value} and ${parts[1].label.toLowerCase()}: ${parts[1].value}.`;
+      } else {
+        const lastPart = parts.pop();
+        const otherParts = parts.map(p => `${p.label.toLowerCase()}: ${p.value}`).join(', ');
+        paragraph = `Subject with ${otherParts}, and ${lastPart.label.toLowerCase()}: ${lastPart.value}.`;
+      }
+      break;
+  }
+
+  return includeIndex && index !== null ? `${index}. ${paragraph}` : paragraph;
+};
+
+// Function to generate paragraphs for all combinations
+const generateAllParagraphs = (formData, options = {}) => {
+  const { 
+    template = null,
+    style = 'descriptive',
+    limit = null,
+    includeIndex = true,
+    startIndex = 1 
+  } = options;
+
+  const combinations = generateCombinations(formData);
+  const paragraphs = [];
+  
+  const maxCombinations = limit ? Math.min(combinations.length, limit) : combinations.length;
+  
+  for (let i = 0; i < maxCombinations; i++) {
+    const paragraphOptions = {
+      template,
+      style,
+      includeIndex,
+      index: startIndex + i
+    };
+    
+    const paragraph = generateParagraph(combinations[i], paragraphOptions);
+    paragraphs.push({
+      id: startIndex + i,
+      combination: combinations[i],
+      paragraph: paragraph
+    });
+  }
+  
+  return {
+    paragraphs,
+    totalCombinations: combinations.length,
+    generatedCount: maxCombinations
+  };
+};
+
 // Main App component
 export default function App() {
   const [formData, setFormData] = useState({
@@ -181,6 +356,7 @@ export default function App() {
     tel: '',
     npi: '',
     comments: '',
+    case: ''
   });
 
   const [dataToExport, setDataToExport] = useState(null);
@@ -486,7 +662,7 @@ const handlePreviewCombinations = () => {
   );
 
   const RadioGroup = ({ label, name, value, options, onChange }) => (
-    <div className="input-group">
+    <div className="input-group border border-gray-700 p-4">
       <label className="block mb-2 text-lg font-medium text-gray-700">
         {label}
       </label>
@@ -522,7 +698,7 @@ const handlePreviewCombinations = () => {
     };
   
     return (
-      <div className="input-group">
+      <div className="input-group border border-gray-700 p-4">
         <label className="block mb-2 text-lg font-medium text-gray-700">
           {label}
         </label>
@@ -544,7 +720,7 @@ const handlePreviewCombinations = () => {
   };
 
   const SelectInput = ({ label, name, value, onChange, options, labelColor = 'text-gray-700', labelSize = 'text-lg', fontWeight = 'font-medium', borderColor = 'border-gray-300' }) => (
-    <div className="input-group">
+    <div className="input-group border border-gray-700 p-4">
       <label htmlFor={name} className={`block mb-2 ${labelSize} ${fontWeight} ${labelColor}`}>
         {label}
       </label>
@@ -565,7 +741,7 @@ const handlePreviewCombinations = () => {
   );
 
   const CheckboxInput = ({ label, name, checked, onChange }) => (
-    <div className="flex items-center space-x-3">
+    <div className="flex items-center space-x-3 border-gray-700 p-4">
       <input
         id={name}
         name={name}
@@ -722,11 +898,10 @@ const handlePreviewCombinations = () => {
       <div className="bg-white p-8 w-full max-w-6xl rounded-lg shadow-lg space-y-6">
         <div className="text-center space-y-3">
           <h1 className="text-4xl font-bold text-blue-600">
-            GI Bleeding Decision Support System
+          Fill out this form as best as you can to create your Avatar. 
+It will answer your consults and calls just like you.
+
           </h1>
-          <p className="text-lg text-gray-600">
-            Enter data for the following scenarios to generate patient combinations
-          </p>
         </div>
 
         <div className="bg-white p-6 rounded-lg border border-gray-200">
@@ -770,35 +945,35 @@ const handlePreviewCombinations = () => {
                 name="duration" 
                 value={formData.duration} 
                 onChange={handleChange} 
-                options={['', '0-1', '1-3', '>3']} 
+                options={['Unknown', '0-1', '1-3', '>3']} 
               />
               <RadioGroup 
                 label="Systolic BP (mmHg)" 
                 name="bloodPressureSys" 
                 value={formData.bloodPressureSys} 
                 onChange={handleChange} 
-                options={['', '<90', '>90']} 
+                options={['Unknown', '<90', '>90']} 
               />
               <RadioGroup 
                 label="Diastolic BP (mmHg)" 
                 name="bloodPressureDia" 
                 value={formData.bloodPressureDia} 
                 onChange={handleChange} 
-                options={['', '<60', '>60']} 
+                options={['Unknown', '<60', '>60']} 
               />
               <RadioGroup 
                 label="Heart Rate (bpm)" 
                 name="heartRate" 
                 value={formData.heartRate} 
                 onChange={handleChange} 
-                options={['', '<100', '>100']} 
+                options={['Unknown', '<100', '>100']} 
               />
               <RadioGroup 
                 label="Recent endoscopy" 
                 name="recentEndoscopy" 
                 value={formData.recentEndoscopy} 
                 onChange={handleChange} 
-                options={['', '<3 years', '>3 years']} 
+                options={['Unknown', '<3 years', '>3 years']} 
               />
             </FormSection>
 
@@ -829,7 +1004,7 @@ const handlePreviewCombinations = () => {
                 name="anemia" 
                 value={formData.anemia} 
                 onChange={handleChange} 
-                options={['', 'Present', 'Absent']} 
+                options={['Present', 'Absent']} 
               />
               <CheckboxGroup 
                 label="Last Bowel Movement" 
@@ -1251,6 +1426,12 @@ const handlePreviewCombinations = () => {
                       <th scope="col" className="px-6 py-4 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
                         Gender
                       </th>
+                      <th scope="col" className="px-6 py-4 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                        Duration (Days)
+                      </th>
+                      <th scope="col" className="px-6 py-4 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                        Case Description
+                      </th>
                       {/* Add custom variable columns dynamically */}
                       {formData.customVariables.map((customVar, index) => (
                         customVar.name && (
@@ -1263,6 +1444,10 @@ const handlePreviewCombinations = () => {
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-100">
                     {combinationPreview.preview.map((comb, index) => (
+                      // const generatedParagraph = generateParagraph(comb, {
+                      //   style: 'clinical',
+                      //   includeIndex: false
+                      // });
                       <tr key={index} className="hover:bg-blue-50 transition-colors duration-150">
                         <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-blue-600">{index + 1}</td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{comb.scenario || 'No selection'}</td>
@@ -1270,6 +1455,10 @@ const handlePreviewCombinations = () => {
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{comb.hematemesis || 'No selection'}</td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{comb.age || 'No selection'}</td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{comb.gender || 'No selection'}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{comb.duration || 'No selection'}</td>
+                        {/* <td className="px-6 py-4 text-sm text-gray-900">
+                          {generatedParagraph}
+                        </td> */}
                         {/* Display custom variable values dynamically */}
                         {formData.customVariables.map((customVar, varIndex) => (
                           customVar.name && (
